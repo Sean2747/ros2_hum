@@ -72,7 +72,7 @@ class GraphDFS(Node):
         vertex_ids, centers = self.dfs_graph(self.graph, self.start_vertex_id)
 
         self.get_logger().info(f'vertex_ids: {vertex_ids}')
-        self.get_logger().info(f'centers: {centers}')
+        #self.get_logger().info(f'centers: {centers}')
 
         self.msg_out.data = json.dumps({'vertex_ids': vertex_ids, 'centers': centers})
 

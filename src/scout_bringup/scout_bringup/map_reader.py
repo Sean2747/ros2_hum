@@ -132,6 +132,13 @@ class MapReader(Node):
         self.get_logger().info(f"Y Minimum: {y_min}")
         self.get_logger().info(f"Y Maximum: {y_max}")
 
+        self.get_logger().info("====== Free Graph Vertices (Occupancy = 0) ======")
+
+        #for vertex_id, info in graph.items():
+        #    if info["occupancy"] == 0:
+        #        self.get_logger().info(f"{vertex_id}")
+
+
         graph_json = {}
         for vertex_id, info in graph.items():
             key = f"{vertex_id[0]},{vertex_id[1]}"
