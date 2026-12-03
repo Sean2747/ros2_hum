@@ -42,7 +42,7 @@ class GraphDFSV2(Node):
         self.msg_out = String()
 
         self.scan_radius = 2
-        self.min_new_cells = 1
+        self.min_new_cells = 2
 
         #graph is stored here if it arrives before the pose
         self.raw_graph = None

@@ -9,7 +9,7 @@ class CostmapComparisonV2(Node):
     def __init__(self):
         super().__init__('costmap_comparison_v2')
 
-        self.cell_size = 0.25  # Define the size of each coarse cell
+        self.cell_size = 0.5  # Define the size of each coarse cell
         self.graph_before = None
         self.graph_after = None
         self.snapshot_before_received = False
@@ -101,15 +101,37 @@ class CostmapComparisonV2(Node):
                 x_mid = (x_left + x_right) / 2
                 y_mid = (y_bottom + y_top) / 2
 
-                fine_x = math.floor((x_mid - x_min) / resolution)
-                fine_y = math.floor((y_mid - y_min) / resolution)
-                index = fine_y * width + fine_x
+                #fine_x = math.floor((x_mid - x_min) / resolution)
+                #fine_y = math.floor((y_mid - y_min) / resolution)
+                #index = fine_y * width + fine_x
 
-                #only accept 0, 100, -1 as possible occupancy values
-                if data[index-1] > 0 and data[index-1] < 100:
-                    occupancy = 0
+                ##only accept 0, 100, -1 as possible occupancy values
+                #if data[index-1] > 0 and data[index-1] < 100:
+                #    occupancy = 0
+                #else:
+                #    occupancy = data[index-1]
+
+                x_start = max(0, math.floor((x_left - x_min) / resolution))
+                x_end = min(width, math.ceil((x_right - x_min) / resolution))
+
+                y_start = max(0, math.floor((y_bottom - y_min) / resolution))
+                y_end = min(height, math.ceil((y_top - y_min) / resolution))
+
+                occupied_count = 0
+                total_count = 0
+
+                for fine_y in range(y_start, y_end):
+                    for fine_x in range(x_start, x_end):
+                        fine_index = fine_y * width + fine_x
+                        total_count += 1
+
+                        if data[fine_index] == 100:
+                            occupied_count += 1
+
+                if total_count > 0 and occupied_count >= total_count / 2:
+                    occupancy = 100
                 else:
-                    occupancy = data[index-1]
+                    occupancy = 0
 
                 occupancy_row.append((occupancy, math.floor(x_mid*100)/100, math.floor(y_mid*100)/100))
 
@@ -144,13 +166,13 @@ class CostmapComparisonV2(Node):
 
         #self.get_logger().info(f"{graph}")     #uncomment to print the entire dictionary
 
-        self.get_logger().info("====== Costmap Info ======")
-        self.get_logger().info(f"Width: {width} or {cols} grids")
-        self.get_logger().info(f"Height: {height} or {rows} grids")
-        self.get_logger().info(f"X Minimum: {x_min}")
-        self.get_logger().info(f"X Maximum: {x_max}")
-        self.get_logger().info(f"Y Minimum: {y_min}")
-        self.get_logger().info(f"Y Maximum: {y_max}")
+        #self.get_logger().info("====== Costmap Info ======")
+        #self.get_logger().info(f"Width: {width} or {cols} grids")
+        #self.get_logger().info(f"Height: {height} or {rows} grids")
+        #self.get_logger().info(f"X Minimum: {x_min}")
+        #self.get_logger().info(f"X Maximum: {x_max}")
+        #self.get_logger().info(f"Y Minimum: {y_min}")
+        #self.get_logger().info(f"Y Maximum: {y_max}")
 
         self.x_min = x_min
         self.y_min = y_min
@@ -172,7 +194,7 @@ class CostmapComparisonV2(Node):
             if before_occupancy == 0 and after_occupancy == 100:
                 changed_cells.add(index)
 
-        self.get_logger().info(f"Free-to-occupied cells before filtering: {changed_cells}")
+        #self.get_logger().info(f"Free-to-occupied cells before filtering: {changed_cells}")
 
         #Keep only changed cells with at least one changed neighbor
         directions = [
